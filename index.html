@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shoxruz Bekmirzaev — Backend Developer & Systems Architect</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS & DaisyUI -->
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Swiper.js CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+  <!-- React, ReactDOM & Babel Standalone -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#09090B',
+            carbon: '#18181B',
+            brand: '#FF5500',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #09090B;
+      color: #F4F4F5;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    ::selection {
+      background-color: #FF5500;
+      color: #FFFFFF;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090B;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272A;
+      border-radius: 999px;
+      border: 2px solid #09090B;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #FF5500;
+    }
+
+    @keyframes shine {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    .shiny-text {
+      background: linear-gradient(110deg, #ffffff 25%, #FF5500 48%, #ffffff 70%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shine 4s linear infinite;
+    }
+
+    .noise-bg {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    /* Swiper Custom Orange Theme */
+    .swiper-pagination-bullet {
+      background: #52525B !important;
+      opacity: 1 !important;
+      width: 10px !important;
+      height: 10px !important;
+      transition: all 0.3s ease !important;
+    }
+    .swiper-pagination-bullet-active {
+      background: #FF5500 !important;
+      width: 28px !important;
+      border-radius: 999px !important;
+      box-shadow: 0 0 12px rgba(255, 85, 0, 0.8);
+    }
+    .swiper-button-next, .swiper-button-prev {
+      color: #FF5500 !important;
+      background: rgba(24, 24, 27, 0.85);
+      backdrop-filter: blur(8px);
+      width: 44px !important;
+      height: 44px !important;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.25s ease;
+    }
+    .swiper-button-next:hover, .swiper-button-prev:hover {
+      background: #FF5500 !important;
+      color: #FFFFFF !important;
+      border-color: #FF5500;
+    }
+    .swiper-button-next::after, .swiper-button-prev::after {
+      font-size: 16px !important;
+      font-weight: 900 !important;
+    }
+  </style>
+</head>
+<body class="noise-bg antialiased">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, createContext, useContext, useMemo } = React;
+
+    // =========================================================================
+    // 1. MULTI-LANGUAGE DICTIONARY (UZ / RU / EN)
+    // =========================================================================
+    const translations = {
+      uz: {
+        nav: {
+          home: "Bosh sahifa",
+          about: "Men haqimda",
+          skills: "Ko'nikmalar",
+          projects: "Loyihalar",
+          contact: "Aloqa",
+          hireBtn: "Bog'lanish"
+        },
+        hero: {
+          badge: "Loyihalar uchun ochiq • Bog'ishamol, Andijon",
+          greeting: "Salom, men",
+          name: "Shoxruz Bekmirzaev",
+          roles: [
+            "Backend Developer",
+            "API & Server Architect",
+            "Database Systems Engineer",
+            "Node.js & Python Developer"
+          ],
+          subtitle: "13 yoshli Backend dasturchi va tizim arxitektori. 2025-yil dekabridan beri META IT SCHOOL o'quvchisi. Tezkor APIlar, ishonchli ma'lumotlar bazalari va 100+ real veb-loyihalar muallifi.",
+          ctaProjects: "17+ Loyihalarni ko'rish",
+          ctaContact: "Telegram orqali yozish",
+          stats: {
+            projects: "Yaratilgan loyihalar",
+            tech: "Texnologiyalar",
+            school: "META IT SCHOOL (2025 Dek)"
+          }
+        },
+        about: {
+          tag: "01 // MEN HAQIMDA",
+          title: "Yosh chegarasi — shunchaki raqam. Kod sifati — asosiy mezon.",
+          p1: "Men Shoxruz Bekmirzaev, 13 yoshdaman va Andijon viloyati, Andijon shahri, Bog'ishamol hududida yashayman. 2025-yil dekabr oyidan boshlab META IT SCHOOL o'quv markazida Backend dasturlash yo'nalishida chuqur bilim olib kelmoqdaman.",
+          p2: "Qisqa vaqt ichida 100 dan ortiq real veb-tizimlar, server arxitekturalari, hisob-kitob algoritmlari, Telegram botlar va full-stack platformalarni ishlab chiqdim. Har bir loyihada tezkor API javoblari, ma'lumotlar xavfsizligi va toza kod arxitekturasiga alohida e'tibor beraman.",
+          cards: {
+            locationTitle: "Manzil",
+            locationVal: "Bog'ishamol, Andijon, O'zbekiston",
+            ageTitle: "Yosh & Tajriba",
+            ageVal: "13 yosh • 100+ Real Loyihalar",
+            eduTitle: "Ta'lim",
+            eduVal: "META IT SCHOOL — Backend kursi (2025 Dekabrdan)",
+            focusTitle: "Asosiy Yo'nalish",
+            focusVal: "REST API, Databases, Server Logic & Full-Stack"
+          }
+        },
+        skills: {
+          tag: "02 // TEXNOLOGIYALAR STEKI",
+          title: "Backend & Full-Stack Qurollarim",
+          subtitle: "Server arxitekturasi, ma'lumotlar bazasi va zamonaviy interfeys integratsiyasi uchun foydalanadigan texnologiyalarim.",
+          categories: {
+            backendLang: "Backend Tillar & Runtime",
+            frameworksApi: "Frameworks, API & Auth",
+            databases: "Ma'lumotlar Bazasi & Kesh",
+            frontendUi: "Frontend & UI Integratsiya",
+            devopsTools: "DevOps, Deploy & AI Vositalar"
+          }
+        },
+        projects: {
+          tag: "03 // PORTFEL & LOYIHALAR",
+          title: "Tanlangan 17 ta Jonli Loyiha",
+          subtitle: "100+ loyihalarim orasidan eng sara va server/veb mantiqiga asoslangan ishlarim. Har birini jonli rejimda sinab ko'ring.",
+          featuredTitle: "Top Tanlangan Loyihalar (Karusel)",
+          searchPlaceholder: "Loyiha nomi yoki texnologiya bo'yicha qidirish...",
+          filters: {
+            all: "Barchasi (17)",
+            apps: "Veb Ilovalar",
+            platforms: "Platformalar",
+            tools: "Vosita & Kalkulyatorlar",
+            portfolios: "Portfolio & Landing"
+          },
+          liveDemo: "Live Demo ↗",
+          noResults: "So'rovingiz bo'yicha loyiha topilmadi."
+        },
+        contact: {
+          tag: "04 // BOG'LANISH",
+          title: "Yangi loyiha yoki hamkorlikka tayyorman",
+          subtitle: "Backend API, veb-platforma yoki murakkab tizim yaratish bo'yicha takliflaringiz bo'lsa, menga yozing!",
+          form: {
+            name: "Ismingiz",
+            namePh: "Masalan: Alisher",
+            contact: "Telegram yoki Email",
+            contactPh: "@username yoki email@domain.com",
+            message: "Xabaringiz",
+            messagePh: "Loyihangiz haqida qisqacha yozing...",
+            submit: "Xabar yuborish",
+            toastSuccess: "Xabaringiz qabul qilindi! Shoxruz tez orada javob beradi."
+          },
+          socialsTitle: "Tezkor ijtimoiy tarmoqlar"
+        },
+        footer: {
+          rights: "Barcha huquqlar himoyalangan.",
+          builtBy: "Shoxruz Bekmirzaev tomonidan React & Tailwind CSS da yaratildi.",
+          loc: "Bog'ishamol, Andijon, O'zbekiston"
+        }
+      },
+
+      ru: {
+        nav: {
+          home: "Главная",
+          about: "Обо мне",
+          skills: "Навыки",
+          projects: "Проекты",
+          contact: "Контакты",
+          hireBtn: "Связаться"
+        },
+        hero: {
+          badge: "Открыт к проектам • Богишамол, Андижан",
+          greeting: "Привет, я",
+          name: "Шохруз Бекмирзаев",
+          roles: [
+            "Backend Разработчик",
+            "Архитектор API и Серверов",
+            "Инженер Баз Данных",
+            "Node.js & Python Разработчик"
+          ],
+          subtitle: "13-летний Backend разработчик и системный архитектор. Обучаюсь в META IT SCHOOL с декабря 2025 года. Создал более 100 реальных веб-проектов, серверных API и высоконагруженных систем.",
+          ctaProjects: "Смотреть 17+ Проектов",
+          ctaContact: "Написать в Telegram",
+          stats: {
+            projects: "Созданных проектов",
+            tech: "Технологий в стеке",
+            school: "META IT SCHOOL (с Дек 2025)"
+          }
+        },
+        about: {
+          tag: "01 // ОБО МНЕ",
+          title: "Возраст — всего лишь цифра. Качество кода — главный стандарт.",
+          p1: "Меня зовут Шохруз Бекмирзаев, мне 13 лет, я живу в районе Богишамол города Андижан (Андижанская область, Узбекистан). С декабря 2025 года я углубленно изучаю Backend-разработку в META IT SCHOOL.",
+          p2: "За это время я спроектировал и запустил более 100 реальных веб-приложений, API-сервисов, финансовых калькуляторов и интерактивных платформ. Моя цель — строить быстрые, масштабируемые и надежные серверные решения.",
+          cards: {
+            locationTitle: "Локация",
+            locationVal: "Богишамол, Андижан, Узбекистан",
+            ageTitle: "Возраст и Опыт",
+            ageVal: "13 лет • 100+ Реальных Проектов",
+            eduTitle: "Образование",
+            eduVal: "META IT SCHOOL — Курс Backend (с Дек 2025)",
+            focusTitle: "Специализация",
+            focusVal: "REST API, Базы Данных, Серверная Логика & Full-Stack"
+          }
+        },
+        skills: {
+          tag: "02 // СТЕК ТЕХНОЛОГИЙ",
+          title: "Мой Backend и Full-Stack Арсенал",
+          subtitle: "Инструменты, языки и фреймворки, которые я использую для разработки серверной части, баз данных и интеграции интерфейсов.",
+          categories: {
+            backendLang: "Backend Языки и Runtime",
+            frameworksApi: "Фреймворки, API и Авторизация",
+            databases: "Базы Данных и Кэширование",
+            frontendUi: "Frontend и UI Интеграция",
+            devopsTools: "DevOps, Деплой и AI Инструменты"
+          }
+        },
+        projects: {
+          tag: "03 // ПОРТФОЛИО ПРОЕКТОВ",
+          title: "Избранные 17 Живых Проектов",
+          subtitle: "Лучшие работы из более чем 100 созданных проектов. Нажмите Live Demo, чтобы протестировать каждый сайт в реальном времени.",
+          featuredTitle: "Топ Избранные Проекты (Слайдер)",
+          searchPlaceholder: "Поиск по названию или технологии...",
+          filters: {
+            all: "Все (17)",
+            apps: "Веб-приложения",
+            platforms: "Платформы",
+            tools: "Инструменты и Калькуляторы",
+            portfolios: "Портфолио и Лендинги"
+          },
+          liveDemo: "Live Demo ↗",
+          noResults: "Проекты по вашему запросу не найдены."
+        },
+        contact: {
+          tag: "04 // КОНТАКТЫ",
+          title: "Готов к новым проектам и сотрудничеству",
+          subtitle: "Нужен надежный Backend, API-интеграция или современный веб-сайт? Напишите мне напрямую!",
+          form: {
+            name: "Ваше имя",
+            namePh: "Например: Алишер",
+            contact: "Telegram или Email",
+            contactPh: "@username или email@domain.com",
+            message: "Сообщение",
+            messagePh: "Расскажите кратко о вашей задаче...",
+            submit: "Отправить сообщение",
+            toastSuccess: "Сообщение отправлено! Шохруз скоро свяжется с вами."
+          },
+          socialsTitle: "Прямая связь в соцсетях"
+        },
+        footer: {
+          rights: "Все права защищены.",
+          builtBy: "Разработано Шохрузом Бекмирзаевым на React & Tailwind CSS.",
+          loc: "Богишамол, Андижан, Узбекистан"
+        }
+      },
+
+      en: {
+        nav: {
+          home: "Home",
+          about: "About",
+          skills: "Skills",
+          projects: "Projects",
+          contact: "Contact",
+          hireBtn: "Hire Me"
+        },
+        hero: {
+          badge: "Available for Projects • Bog'ishamol, Andijan",
+          greeting: "Hi, I'm",
+          name: "Shoxruz Bekmirzaev",
+          roles: [
+            "Backend Developer",
+            "API & Server Architect",
+            "Database Systems Engineer",
+            "Node.js & Python Developer"
+          ],
+          subtitle: "13-year-old Backend Developer & Systems Architect studying at META IT SCHOOL since December 2025. Engineered 100+ real-world web & server-side projects with clean API architecture and high performance.",
+          ctaProjects: "Explore 17+ Projects",
+          ctaContact: "Message on Telegram",
+          stats: {
+            projects: "Projects Built",
+            tech: "Core Technologies",
+            school: "META IT SCHOOL (Since Dec 2025)"
+          }
+        },
+        about: {
+          tag: "01 // ABOUT ME",
+          title: "Age is just a number. Clean architecture is the standard.",
+          p1: "I'm Shoxruz Bekmirzaev, a 13-year-old developer based in Bog'ishamol, Andijan city, Uzbekistan. Since December 2025, I have been honing my Backend Development craft at META IT SCHOOL.",
+          p2: "Despite my young age, I have already built over 100 real-world web systems, RESTful APIs, calculation engines, messaging interfaces, and full-stack platforms—focusing on speed, security, and scalable logic.",
+          cards: {
+            locationTitle: "Location",
+            locationVal: "Bog'ishamol, Andijan, Uzbekistan",
+            ageTitle: "Age & Experience",
+            ageVal: "13 Years Old • 100+ Real Projects",
+            eduTitle: "Education",
+            eduVal: "META IT SCHOOL — Backend Track (Since Dec 2025)",
+            focusTitle: "Core Focus",
+            focusVal: "REST APIs, Databases, Server Logic & Full-Stack"
+          }
+        },
+        skills: {
+          tag: "02 // TECH STACK",
+          title: "Backend & Full-Stack Arsenal",
+          subtitle: "Categorized languages, server frameworks, databases, and UI integration tools I use to ship production-ready systems.",
+          categories: {
+            backendLang: "Backend Languages & Runtimes",
+            frameworksApi: "Frameworks, APIs & Auth",
+            databases: "Databases & Caching",
+            frontendUi: "Frontend & UI Integration",
+            devopsTools: "DevOps, Deployment & AI Tools"
+          }
+        },
+        projects: {
+          tag: "03 // FEATURED WORK",
+          title: "17 Live Production Projects",
+          subtitle: "A curated showcase from my 100+ builds—spanning gaming platforms, AI messengers, financial engines, and developer hubs.",
+          featuredTitle: "Top Spotlight Projects (Carousel)",
+          searchPlaceholder: "Search projects by title or tech...",
+          filters: {
+            all: "All (17)",
+            apps: "Web Apps",
+            platforms: "Platforms",
+            tools: "Tools & Calculators",
+            portfolios: "Portfolios & Landing"
+          },
+          liveDemo: "Live Demo ↗",
+          noResults: "No projects match your current search."
+        },
+        contact: {
+          tag: "04 // GET IN TOUCH",
+          title: "Let's architect something extraordinary",
+          subtitle: "Looking for a dedicated Backend Developer for your API, web app, or platform? Reach out directly!",
+          form: {
+            name: "Your Name",
+            namePh: "e.g. Alex Morgan",
+            contact: "Telegram or Email",
+            contactPh: "@username or email@domain.com",
+            message: "Project Details",
+            messagePh: "Tell me briefly about your project or idea...",
+            submit: "Send Message",
+            toastSuccess: "Message received! Shoxruz will get back to you shortly."
+          },
+          socialsTitle: "Direct Social Channels"
+        },
+        footer: {
+          rights: "All rights reserved.",
+          builtBy: "Engineered by Shoxruz Bekmirzaev with React & Tailwind CSS.",
+          loc: "Bog'ishamol, Andijan, Uzbekistan"
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. ALL 17 LIVE PROJECTS DATA
+    // =========================================================================
+    const projectsData = [
+      {
+        id: 1,
+        title: "VolexCraft UZ",
+        url: "https://volexcraftuz.netlify.app/",
+        category: "platforms",
+        featured: true,
+        accent: "from-orange-600/30 via-zinc-900 to-black",
+        tech: ["Node.js", "API", "JavaScript", "Tailwind CSS"],
+        desc: {
+          uz: "O'yin hamjamiyati va server monitoringi uchun yaratilgan interaktiv gaming platforma.",
+          ru: "Интерактивная игровая платформа для сообщества и мониторинга серверов.",
+          en: "Interactive gaming & community server platform with real-time status architecture."
+        }
+      },
+      {
+        id: 2,
+        title: "Nexus Arena UZ Games",
+        url: "https://nexusarenauzgames.netlify.app",
+        category: "platforms",
+        featured: true,
+        accent: "from-amber-500/30 via-zinc-900 to-black",
+        tech: ["Backend Logic", "JS ES6+", "CSS3", "DOM"],
+        desc: {
+          uz: "Kibersport va onlayn o'yinlar portali — tezkor o'yin mantiqi va dinamik interfeys.",
+          ru: "Киберспортивный игровой портал с быстрой серверной логикой и динамическим UI.",
+          en: "Esports & online gaming portal driven by dynamic state management and interactive logic."
+        }
+      },
+      {
+        id: 3,
+        title: "Maktab UZB",
+        url: "https://maktabuzb.vercel.app/",
+        category: "platforms",
+        featured: true,
+        accent: "from-orange-500/30 via-zinc-900 to-black",
+        tech: ["React", "REST API", "Tailwind", "Vercel"],
+        desc: {
+          uz: "O'quvchilar va o'qituvchilar uchun zamonaviy raqamli maktab va ta'lim boshqaruv tizimi.",
+          ru: "Современная цифровая школьная платформа для управления учебным процессом.",
+          en: "Modern digital school & educational management platform built for students and educators."
+        }
+      },
+      {
+        id: 4,
+        title: "AI Messenger Shox",
+        url: "https://aimassenjnur.vercel.app/",
+        category: "apps",
+        featured: true,
+        accent: "from-red-600/30 via-zinc-900 to-black",
+        tech: ["AI API", "React", "Async JS", "Tailwind"],
+        desc: {
+          uz: "Sun'iy intellekt API integratsiyasiga ega tezkor real-vaqt chat messenjer ilovasi.",
+          ru: "Быстрый AI-мессенджер в реальном времени с интеграцией нейросетевых API.",
+          en: "AI-powered real-time chat interface integrated with intelligent response APIs."
+        }
+      },
+      {
+        id: 5,
+        title: "MessenjGram",
+        url: "https://messenjgram.vercel.app/",
+        category: "apps",
+        featured: true,
+        accent: "from-orange-500/25 via-zinc-900 to-black",
+        tech: ["WebSockets", "React", "State Engine", "UI/UX"],
+        desc: {
+          uz: "Zamonaviy xabar almashish arxitekturasiga asoslangan tezkor veb-messenjer.",
+          ru: "Современный веб-мессенджер с архитектурой мгновенного обмена сообщениями.",
+          en: "Modern real-time messaging web application with instant state synchronization."
+        }
+      },
+      {
+        id: 6,
+        title: "Pul Hisoblagich UZ",
+        url: "https://pulhisoblagichuz.netlify.app/",
+        category: "tools",
+        featured: false,
+        accent: "from-emerald-500/20 via-zinc-900 to-black",
+        tech: ["Algorithms", "JavaScript", "DOM", "Bootstrap"],
+        desc: {
+          uz: "Aniq moliyaviy hisob-kitob algoritmlariga asoslangan tezkor pul hisoblagich vositasi.",
+          ru: "Точный финансовый калькулятор на базе алгоритмов мгновенного расчета.",
+          en: "Precision financial calculation engine and currency utility tool."
+        }
+      },
+      {
+        id: 7,
+        title: "Pul Hisobim",
+        url: "https://pulhisobim.vercel.app/",
+        category: "tools",
+        featured: true,
+        accent: "from-orange-600/25 via-zinc-900 to-black",
+        tech: ["LocalStorage DB", "React", "Charts", "Tailwind"],
+        desc: {
+          uz: "Shaxsiy daromad va xarajatlarni nazorat qilish va tahlil qilish tizimi.",
+          ru: "Система учета и аналитики личных доходов и расходов.",
+          en: "Personal finance & expense tracking system with real-time analytics."
+        }
+      },
+      {
+        id: 8,
+        title: "Bayroq UZ Faxr",
+        url: "https://bayroquzfaxr.vercel.app/",
+        category: "apps",
+        featured: false,
+        accent: "from-sky-500/20 via-zinc-900 to-black",
+        tech: ["Canvas JS", "CSS3", "Interactive DOM"],
+        desc: {
+          uz: "O'zbekiston davlat ramzlariga bag'ishlangan interaktiv vatanparvarlik veb-loyihasi.",
+          ru: "Интерактивный веб-проект, посвященный государственным символам Узбекистана.",
+          en: "Interactive patriotic showcase celebrating Uzbekistan's national symbols."
+        }
+      },
+      {
+        id: 9,
+        title: "Huquq Test Prokuror",
+        url: "https://huquqtestprokror.netlify.app/",
+        category: "tools",
+        featured: false,
+        accent: "from-orange-500/25 via-zinc-900 to-black",
+        tech: ["Quiz Engine", "JavaScript", "Scoring Logic"],
+        desc: {
+          uz: "Huquqiy bilimlarni tekshirish va avtomatik baholash algoritmiga ega test tizimi.",
+          ru: "Система тестирования правовых знаний с автоматическим подсчетом баллов.",
+          en: "Legal knowledge testing platform with automated scoring and validation engine."
+        }
+      },
+      {
+        id: 10,
+        title: "Vyro UZ",
+        url: "https://vyrouz.netlify.app/",
+        category: "platforms",
+        featured: false,
+        accent: "from-purple-500/20 via-zinc-900 to-black",
+        tech: ["HTML5", "Sass", "JavaScript", "Netlify"],
+        desc: {
+          uz: "Zamonaviy raqamli xizmatlar va brend uchun yuqori tezlikdagi veb-platforma.",
+          ru: "Высокоскоростная веб-платформа для современных цифровых сервисов и бренда.",
+          en: "High-speed modern brand and digital service web platform."
+        }
+      },
+      {
+        id: 11,
+        title: "Camping Zone",
+        url: "https://compingzone.netlify.app/",
+        category: "portfolios",
+        featured: false,
+        accent: "from-amber-600/20 via-zinc-900 to-black",
+        tech: ["Owl Carousel", "jQuery", "Responsive UI"],
+        desc: {
+          uz: "Tabiat qo'ynida dam olish va sayohat marshrutlarini bron qilish veb-sayti.",
+          ru: "Веб-сайт для планирования активного отдыха, кемпинга и туристических маршрутов.",
+          en: "Outdoor adventure & travel destination landing experience."
+        }
+      },
+      {
+        id: 12,
+        title: "Shox Portfolio v1",
+        url: "https://shoxportfolio.netlify.app/",
+        category: "portfolios",
+        featured: false,
+        accent: "from-orange-500/30 via-zinc-900 to-black",
+        tech: ["HTML5", "CSS3", "JavaScript", "Animations"],
+        desc: {
+          uz: "Shoxruz Bekmirzaevning birinchi avlod shaxsiy dasturchi portfeli.",
+          ru: "Первая версия персонального портфолио разработчика Шохруза Бекмирзаева.",
+          en: "First-generation personal developer portfolio built by Shoxruz Bekmirzaev."
+        }
+      },
+      {
+        id: 13,
+        title: "Shoxrux Bekmirzaev Hub",
+        url: "https://shoxruxbekivich.netlify.app/",
+        category: "portfolios",
+        featured: false,
+        accent: "from-zinc-600/30 via-zinc-900 to-black",
+        tech: ["React", "Tailwind CSS", "UI Architecture"],
+        desc: {
+          uz: "Shaxsiy loyihalar va dasturchi profili jamlangan markaziy veb-sahifa.",
+          ru: "Центральный веб-хаб с личными проектами и профилем разработчика.",
+          en: "Personal backend developer hub showcasing milestones and web architecture."
+        }
+      },
+      {
+        id: 14,
+        title: "Creative System Project 01",
+        url: "https://guileless-custard-b5dfe0.netlify.app/",
+        category: "apps",
+        featured: false,
+        accent: "from-orange-500/20 via-zinc-900 to-black",
+        tech: ["JavaScript", "DOM API", "CSS3"],
+        desc: {
+          uz: "Dinamik ma'lumotlar boshqaruvi va interaktiv veb-komponentlar tizimi.",
+          ru: "Интерактивное веб-приложение с динамическим управлением данными.",
+          en: "Interactive frontend & logic-driven web application."
+        }
+      },
+      {
+        id: 15,
+        title: "Creative System Project 02",
+        url: "https://reliable-crumble-79d9d1.netlify.app/",
+        category: "apps",
+        featured: false,
+        accent: "from-rose-500/20 via-zinc-900 to-black",
+        tech: ["Responsive Grid", "JS ES6+", "Animations"],
+        desc: {
+          uz: "Barcha qurilmalarga moslashuvchan tezkor veb-interfeys va mantiqiy modul.",
+          ru: "Адаптивный высокоскоростной веб-интерфейс для любых устройств.",
+          en: "Responsive high-speed UI experience with modular JavaScript architecture."
+        }
+      },
+      {
+        id: 16,
+        title: "Creative System Project 03",
+        url: "https://incomparable-jelly-f419e9.netlify.app/",
+        category: "apps",
+        featured: false,
+        accent: "from-indigo-500/20 via-zinc-900 to-black",
+        tech: ["React", "State Logic", "Tailwind"],
+        desc: {
+          uz: "Zamonaviy veb-ilova arxitekturasi va silliq foydalanuvchi tajribasi.",
+          ru: "Современная архитектура веб-приложения с плавным пользовательским опытом.",
+          en: "Modern full-stack ready web application with clean component hierarchy."
+        }
+      },
+      {
+        id: 17,
+        title: "Creative System Project 04",
+        url: "https://majestic-frangipane-e5b983.netlify.app/",
+        category: "portfolios",
+        featured: false,
+        accent: "from-orange-600/25 via-zinc-900 to-black",
+        tech: ["HTML5", "Sass", "JavaScript", "Netlify"],
+        desc: {
+          uz: "Yuqori unumdorlikka ega zamonaviy veb-vitrinasi va interaktiv sahifa.",
+          ru: "Высокопроизводительная современная веб-витрина и интерактивный лендинг.",
+          en: "High-performance web showcase engineered for speed and clarity."
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 3. LANGUAGE CONTEXT
+    // =========================================================================
+    const LanguageContext = createContext();
+
+    const LanguageProvider = ({ children }) => {
+      const [lang, setLang] = useState(() => {
+        try {
+          return localStorage.getItem('shoxruz_lang') || 'uz';
+        } catch {
+          return 'uz';
+        }
+      });
+
+      useEffect(() => {
+        try {
+          localStorage.setItem('shoxruz_lang', lang);
+        } catch {}
+      }, [lang]);
+
+      const t = translations[lang] || translations.uz;
+
+      return (
+        <LanguageContext.Provider value={{ lang, setLang, t }}>
+          {children}
+        </LanguageContext.Provider>
+      );
+    };
+
+    const useLanguage = () => useContext(LanguageContext);
+
+    // =========================================================================
+    // 4. REACT BITS STYLE PREMIUM COMPONENTS
+    // =========================================================================
+
+    // Mouse-tracking Spotlight Card
+    const SpotlightCard = ({ children, className = "" }) => {
+      const divRef = useRef(null);
+      const [position, setPosition] = useState({ x: 0, y: 0 });
+      const [opacity, setOpacity] = useState(0);
+
+      const handleMouseMove = (e) => {
+        if (!divRef.current) return;
+        const rect = divRef.current.getBoundingClientRect();
+        setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+      };
+
+      return (
+        <div
+          ref={divRef}
+          onMouseMove={handleMouseMove}
+          onMouseEnter={() => setOpacity(1)}
+          onMouseLeave={() => setOpacity(0)}
+          className={`relative overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/70 backdrop-blur-md transition-all duration-300 hover:border-orange-500/50 ${className}`}
+        >
+          <div
+            className="pointer-events-none absolute -inset-px transition-opacity duration-300"
+            style={{
+              opacity,
+              background: `radial-gradient(450px circle at ${position.x}px ${position.y}px, rgba(255, 85, 0, 0.16), transparent 45%)`,
+            }}
+          />
+          <div className="relative z-10 h-full">{children}</div>
+        </div>
+      );
+    };
+
+    // Magnetic Button with Spring Physics
+    const MagneticButton = ({ children, href, onClick, className = "", target, rel }) => {
+      const btnRef = useRef(null);
+      const [offset, setOffset] = useState({ x: 0, y: 0 });
+
+      const handleMouseMove = (e) => {
+        if (!btnRef.current) return;
+        const rect = btnRef.current.getBoundingClientRect();
+        const x = (e.clientX - rect.left - rect.width / 2) * 0.25;
+        const y = (e.clientY - rect.top - rect.height / 2) * 0.25;
+        setOffset({ x, y });
+      };
+
+      const handleMouseLeave = () => {
+        setOffset({ x: 0, y: 0 });
+      };
+
+      const style = {
+        transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
+        transition: offset.x === 0 && offset.y === 0 ? 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)' : 'transform 0.1s ease-out',
+      };
+
+      if (href) {
+        return (
+          <a
+            ref={btnRef}
+            href={href}
+            target={target}
+            rel={rel}
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseLeave}
+            style={style}
+            className={`inline-flex items-center justify-center ${className}`}
+          >
+            {children}
+          </a>
+        );
+      }
+
+      return (
+        <button
+          ref={btnRef}
+          onClick={onClick}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+          style={style}
+          className={`inline-flex items-center justify-center ${className}`}
+        >
+          {children}
+        </button>
+      );
+    };
+
+    // Animated Counter on Scroll
+    const AnimatedCounter = ({ target, suffix = "" }) => {
+      const [count, setCount] = useState(0);
+      const ref = useRef(null);
+      const [started, setStarted] = useState(false);
+
+      useEffect(() => {
+        const observer = new IntersectionObserver(
+          ([entry]) => {
+            if (entry.isIntersecting && !started) {
+              setStarted(true);
+            }
+          },
+          { threshold: 0.3 }
+        );
+        if (ref.current) observer.observe(ref.current);
+        return () => observer.disconnect();
+      }, [started]);
+
+      useEffect(() => {
+        if (!started) return;
+        let current = 0;
+        const step = Math.max(1, Math.ceil(target / 40));
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= target) {
+            setCount(target);
+            clearInterval(timer);
+          } else {
+            setCount(current);
+          }
+        }, 30);
+        return () => clearInterval(timer);
+      }, [started, target]);
+
+      return (
+        <span ref={ref} className="font-mono font-extrabold">
+          {count}{suffix}
+        </span>
+      );
+    };
+
+    // =========================================================================
+    // 5. PRELOADER COMPONENT (SB MONOGRAM)
+    // =========================================================================
+    const Preloader = ({ onDone }) => {
+      const [progress, setProgress] = useState(0);
+      const [hiding, setHiding] = useState(false);
+
+      useEffect(() => {
+        const interval = setInterval(() => {
+          setProgress((prev) => {
+            if (prev >= 100) {
+              clearInterval(interval);
+              setTimeout(() => setHiding(true), 150);
+              setTimeout(() => onDone(), 550);
+              return 100;
+            }
+            return prev + 10;
+          });
+        }, 70);
+        return () => clearInterval(interval);
+      }, [onDone]);
+
+      return (
+        <div
+          className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#09090B] transition-opacity duration-500 ${
+            hiding ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          }`}
+        >
+          <div className="relative mb-6 flex h-24 w-24 items-center justify-center rounded-2xl border border-orange-500/40 bg-zinc-900 shadow-[0_0_50px_rgba(255,85,0,0.3)]">
+            <span className="font-mono text-4xl font-black tracking-tighter text-white">
+              S<span className="text-[#FF5500]">B</span>
+            </span>
+          </div>
+          <div className="w-56 overflow-hidden rounded-full bg-zinc-800 h-1.5">
+            <div
+              className="h-full bg-gradient-to-r from-orange-600 to-[#FF5500] transition-all duration-100"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <p className="mt-3 font-mono text-xs tracking-widest text-zinc-400">
+            INITIALIZING BACKEND SYSTEMS... {progress}%
+          </p>
+        </div>
+      );
+    };
+
+    // =========================================================================
+    // 6. INTERACTIVE HTML5 CANVAS PARTICLE CONSTELLATION
+    // =========================================================================
+    const HeroCanvas = () => {
+      const canvasRef = useRef(null);
+
+      useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let animationFrameId;
+        let width = (canvas.width = window.innerWidth);
+        let height = (canvas.height = window.innerHeight);
+
+        const mouse = { x: -9999, y: -9999 };
+        const particleCount = Math.min(75, Math.floor((width * height) / 16000));
+        const particles = Array.from({ length: particleCount }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.6,
+          vy: (Math.random() - 0.5) * 0.6,
+          size: Math.random() * 2 + 1,
+          isOrange: Math.random() > 0.65
+        }));
+
+        const handleResize = () => {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+        };
+
+        const handleMouseMove = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          mouse.x = e.clientX - rect.left;
+          mouse.y = e.clientY - rect.top;
+        };
+
+        window.addEventListener('resize', handleResize);
+        window.addEventListener('mousemove', handleMouseMove);
+
+        const render = () => {
+          ctx.clearRect(0, 0, width, height);
+
+          // Subtle architectural grid lines
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.025)';
+          ctx.lineWidth = 1;
+          const gridSize = 64;
+          for (let x = 0; x < width; x += gridSize) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, height);
+            ctx.stroke();
+          }
+          for (let y = 0; y < height; y += gridSize) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(width, y);
+            ctx.stroke();
+          }
+
+          // Update & draw particles
+          particles.forEach((p, i) => {
+            p.x += p.vx;
+            p.y += p.vy;
+
+            if (p.x < 0 || p.x > width) p.vx *= -1;
+            if (p.y < 0 || p.y > height) p.vy *= -1;
+
+            // Cursor interaction
+            const dxMouse = mouse.x - p.x;
+            const dyMouse = mouse.y - p.y;
+            const distMouse = Math.sqrt(dxMouse * dxMouse + dyMouse * dyMouse);
+            if (distMouse < 160) {
+              p.x -= dxMouse * 0.015;
+              p.y -= dyMouse * 0.015;
+              ctx.beginPath();
+              ctx.strokeStyle = `rgba(255, 85, 0, ${0.35 * (1 - distMouse / 160)})`;
+              ctx.lineWidth = 1;
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(mouse.x, mouse.y);
+              ctx.stroke();
+            }
+
+            // Connect nearby particles
+            for (let j = i + 1; j < particles.length; j++) {
+              const p2 = particles[j];
+              const dx = p.x - p2.x;
+              const dy = p.y - p2.y;
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < 130) {
+                ctx.beginPath();
+                ctx.strokeStyle = p.isOrange || p2.isOrange
+                  ? `rgba(255, 85, 0, ${0.18 * (1 - dist / 130)})`
+                  : `rgba(255, 255, 255, ${0.08 * (1 - dist / 130)})`;
+                ctx.lineWidth = 0.8;
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.stroke();
+              }
+            }
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = p.isOrange ? '#FF5500' : 'rgba(255, 255, 255, 0.7)';
+            ctx.fill();
+          });
+
+          animationFrameId = requestAnimationFrame(render);
+        };
+
+        render();
+
+        return () => {
+          cancelAnimationFrame(animationFrameId);
+          window.removeEventListener('resize', handleResize);
+          window.removeEventListener('mousemove', handleMouseMove);
+        };
+      }, []);
+
+      return (
+        <canvas
+          ref={canvasRef}
+          className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-90"
+        />
+      );
+    };
+
+    // =========================================================================
+    // 7. NAVBAR COMPONENT
+    // =========================================================================
+    const Navbar = () => {
+      const { lang, setLang, t } = useLanguage();
+      const [mobileOpen, setMobileOpen] = useState(false);
+
+      const navItems = [
+        { label: t.nav.home, href: "#home" },
+        { label: t.nav.about, href: "#about" },
+        { label: t.nav.skills, href: "#skills" },
+        { label: t.nav.projects, href: "#projects" },
+        { label: t.nav.contact, href: "#contact" },
+      ];
+
+      return (
+        <header className="sticky top-0 z-50 border-b border-white/10 bg-[#09090B]/80 backdrop-blur-xl">
+          <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+            {/* Logo */}
+            <a href="#home" className="group flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-orange-500/40 bg-zinc-900 font-mono text-lg font-black text-white shadow-[0_0_20px_rgba(255,85,0,0.25)] transition-transform group-hover:scale-105">
+                S<span className="text-[#FF5500]">B</span>
+              </div>
+              <div className="hidden sm:block">
+                <span className="block text-sm font-bold tracking-tight text-white">
+                  SHOXRUZ<span className="text-[#FF5500]">.DEV</span>
+                </span>
+                <span className="block font-mono text-[10px] uppercase tracking-widest text-zinc-400">
+                  Backend Architect
+                </span>
+              </div>
+            </a>
+
+            {/* Desktop Nav */}
+            <nav className="hidden items-center gap-1 rounded-full border border-white/10 bg-zinc-900/70 px-2 py-1.5 md:flex">
+              {navItems.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="rounded-full px-4 py-1.5 text-sm font-medium text-zinc-300 transition-all hover:bg-white/5 hover:text-[#FF5500]"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+
+            {/* Right Controls: Language Switcher + CTA */}
+            <div className="flex items-center gap-3">
+              {/* Language Pill */}
+              <div className="flex items-center rounded-full border border-white/10 bg-zinc-900 p-1">
+                {['uz', 'ru', 'en'].map((code) => (
+                  <button
+                    key={code}
+                    onClick={() => setLang(code)}
+                    className={`rounded-full px-2.5 py-1 font-mono text-xs font-bold uppercase transition-all ${
+                      lang === code
+                        ? 'bg-[#FF5500] text-white shadow-[0_0_12px_rgba(255,85,0,0.6)]'
+                        : 'text-zinc-400 hover:text-white'
+                    }`}
+                  >
+                    {code}
+                  </button>
+                ))}
+              </div>
+
+              <a
+                href="#contact"
+                className="hidden rounded-full bg-[#FF5500] px-5 py-2 text-sm font-bold text-white shadow-[0_0_20px_rgba(255,85,0,0.4)] transition-all hover:bg-orange-600 sm:inline-flex"
+              >
+                {t.nav.hireBtn}
+              </a>
+
+              {/* Mobile Hamburger */}
+              <button
+                onClick={() => setMobileOpen(!mobileOpen)}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-zinc-900 text-zinc-200 md:hidden"
+                aria-label="Menu"
+              >
+                {mobileOpen ? '✕' : '☰'}
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile Menu Drawer */}
+          {mobileOpen && (
+            <div className="border-t border-white/10 bg-[#09090B]/95 px-4 py-4 backdrop-blur-xl md:hidden">
+              <div className="flex flex-col gap-2">
+                {navItems.map((item) => (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className="rounded-xl px-4 py-2.5 text-sm font-semibold text-zinc-200 hover:bg-zinc-900 hover:text-[#FF5500]"
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+        </header>
+      );
+    };
+
+    // =========================================================================
+    // 8. HERO SECTION
+    // =========================================================================
+    const Hero = () => {
+      const { t } = useLanguage();
+      const [roleIndex, setRoleIndex] = useState(0);
+      const [displayedText, setDisplayedText] = useState('');
+      const [isDeleting, setIsDeleting] = useState(false);
+
+      useEffect(() => {
+        const roles = t.hero.roles;
+        const currentRole = roles[roleIndex % roles.length];
+        const speed = isDeleting ? 45 : 85;
+
+        const timer = setTimeout(() => {
+          if (!isDeleting && displayedText.length < currentRole.length) {
+            setDisplayedText(currentRole.slice(0, displayedText.length + 1));
+          } else if (!isDeleting && displayedText.length === currentRole.length) {
+            setTimeout(() => setIsDeleting(true), 1400);
+          } else if (isDeleting && displayedText.length > 0) {
+            setDisplayedText(currentRole.slice(0, displayedText.length - 1));
+          } else if (isDeleting && displayedText.length === 0) {
+            setIsDeleting(false);
+            setRoleIndex((prev) => (prev + 1) % roles.length);
+          }
+        }, speed);
+
+        return () => clearTimeout(timer);
+      }, [displayedText, isDeleting, roleIndex, t.hero.roles]);
+
+      return (
+        <section id="home" className="relative min-h-[92vh] flex items-center overflow-hidden pt-10 pb-20">
+          <HeroCanvas />
+
+          {/* Ambient Radial Glow */}
+          <div className="pointer-events-none absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[480px] w-[480px] rounded-full bg-[#FF5500]/15 blur-[140px]" />
+
+          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 w-full">
+            <div className="max-w-4xl">
+              {/* Status Badge */}
+              <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-orange-500/30 bg-zinc-900/80 px-4 py-1.5 backdrop-blur-md">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                </span>
+                <span className="font-mono text-xs font-medium text-zinc-200">
+                  {t.hero.badge}
+                </span>
+              </div>
+
+              {/* Main Headline */}
+              <p className="mb-2 font-mono text-sm uppercase tracking-widest text-[#FF5500]">
+                {t.hero.greeting}
+              </p>
+              <h1 className="text-4xl font-black tracking-tight text-white sm:text-6xl lg:text-7xl">
+                <span className="shiny-text">{t.hero.name}</span>
+              </h1>
+
+              {/* Kinetic Typewriter Role */}
+              <div className="mt-4 flex items-center gap-2 font-mono text-xl font-bold text-zinc-200 sm:text-3xl">
+                <span className="text-[#FF5500]">&gt;</span>
+                <span>{displayedText}</span>
+                <span className="inline-block h-7 w-1 animate-pulse bg-[#FF5500]" />
+              </div>
+
+              <p className="mt-6 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
+                {t.hero.subtitle}
+              </p>
+
+              {/* Magnetic CTAs */}
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <MagneticButton
+                  href="#projects"
+                  className="rounded-full bg-[#FF5500] px-7 py-3.5 text-sm font-bold text-white shadow-[0_0_30px_rgba(255,85,0,0.45)] hover:bg-orange-600"
+                >
+                  {t.hero.ctaProjects}
+                </MagneticButton>
+
+                <MagneticButton
+                  href="https://t.me/SH_UZ"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-full border border-white/15 bg-zinc-900/80 px-7 py-3.5 text-sm font-bold text-white backdrop-blur-md hover:border-[#FF5500] hover:text-[#FF5500]"
+                >
+                  {t.hero.ctaContact} (@SH_UZ)
+                </MagneticButton>
+              </div>
+
+              {/* Social Links Bar */}
+              <div className="mt-8 flex flex-wrap items-center gap-3 font-mono text-xs">
+                <a
+                  href="https://t.me/SH_UZ"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-lg border border-white/10 bg-zinc-900/70 px-3.5 py-2 text-zinc-300 transition hover:border-[#FF5500] hover:text-[#FF5500]"
+                >
+                  Telegram: @SH_UZ
+                </a>
+                <a
+                  href="https://instagram.com/SH_UZ"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-lg border border-white/10 bg-zinc-900/70 px-3.5 py-2 text-zinc-300 transition hover:border-[#FF5500] hover:text-[#FF5500]"
+                >
+                  Instagram: @SH_UZ
+                </a>
+                <a
+                  href="https://github.com/shoxruz-bot"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-lg border border-white/10 bg-zinc-900/70 px-3.5 py-2 text-zinc-300 transition hover:border-[#FF5500] hover:text-[#FF5500]"
+                >
+                  GitHub: shoxruz-bot
+                </a>
+              </div>
+            </div>
+
+            {/* Bento Stats Strip */}
+            <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <SpotlightCard className="p-6">
+                <div className="text-3xl font-black text-[#FF5500] sm:text-4xl">
+                  <AnimatedCounter target={100} suffix="+" />
+                </div>
+                <p className="mt-1 text-sm font-medium text-zinc-300">{t.hero.stats.projects}</p>
+              </SpotlightCard>
+
+              <SpotlightCard className="p-6">
+                <div className="text-3xl font-black text-white sm:text-4xl">
+                  <AnimatedCounter target={25} suffix="+" />
+                </div>
+                <p className="mt-1 text-sm font-medium text-zinc-300">{t.hero.stats.tech}</p>
+              </SpotlightCard>
+
+              <SpotlightCard className="p-6">
+                <div className="font-mono text-lg font-extrabold text-[#FF5500] sm:text-xl">
+                  BACKEND TRACK
+                </div>
+                <p className="mt-1 text-sm font-medium text-zinc-300">{t.hero.stats.school}</p>
+              </SpotlightCard>
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    // =========================================================================
+    // 9. ABOUT BENTO SECTION
+    // =========================================================================
+    const AboutBento = () => {
+      const { t } = useLanguage();
+
+      return (
+        <section id="about" className="relative py-20 border-t border-white/5">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-12">
+              <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#FF5500]">
+                {t.about.tag}
+              </span>
+              <h2 className="mt-2 text-3xl font-black tracking-tight text-white sm:text-5xl">
+                {t.about.title}
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              {/* Main Story Card */}
+              <SpotlightCard className="p-8 lg:col-span-7 flex flex-col justify-between">
+                <div>
+                  <div className="mb-4 inline-flex items-center gap-2 rounded-lg bg-orange-500/10 px-3 py-1 font-mono text-xs font-bold text-[#FF5500]">
+                    <span>&lt;DeveloperProfile /&gt;</span>
+                  </div>
+                  <p className="text-base leading-relaxed text-zinc-300 sm:text-lg">
+                    {t.about.p1}
+                  </p>
+                  <p className="mt-4 text-base leading-relaxed text-zinc-400">
+                    {t.about.p2}
+                  </p>
+                </div>
+
+                {/* Terminal Code Snippet Visual */}
+                <div className="mt-8 rounded-xl border border-white/10 bg-[#09090B] p-4 font-mono text-xs text-zinc-300 overflow-x-auto">
+                  <div className="mb-2 flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-red-500"></span>
+                    <span className="h-2.5 w-2.5 rounded-full bg-amber-500"></span>
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+                    <span className="ml-2 text-zinc-500">shoxruz.config.js</span>
+                  </div>
+                  <pre className="text-zinc-300 leading-relaxed">
+{`const developer = {
+  name: "Shoxruz Bekmirzaev",
+  age: 13,
+  role: "Backend Developer & Systems Architect",
+  location: "Bog'ishamol, Andijan, Uzbekistan",
+  academy: "META IT SCHOOL (Since Dec 2025)",
+  shippedProjects: "100+",
+  github: "https://github.com/shoxruz-bot"
+};`}
+                  </pre>
+                </div>
+              </SpotlightCard>
+
+              {/* Right 4 Bento Info Cards */}
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-5">
+                <SpotlightCard className="p-6 flex flex-col justify-between">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-500/15 text-xl text-[#FF5500]">
+                    📍
+                  </div>
+                  <div className="mt-6">
+                    <p className="font-mono text-xs uppercase text-zinc-400">{t.about.cards.locationTitle}</p>
+                    <h3 className="mt-1 text-lg font-bold text-white">{t.about.cards.locationVal}</h3>
+                  </div>
+                </SpotlightCard>
+
+                <SpotlightCard className="p-6 flex flex-col justify-between">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-500/15 text-xl text-[#FF5500]">
+                    ⚡
+                  </div>
+                  <div className="mt-6">
+                    <p className="font-mono text-xs uppercase text-zinc-400">{t.about.cards.ageTitle}</p>
+                    <h3 className="mt-1 text-lg font-bold text-white">{t.about.cards.ageVal}</h3>
+                  </div>
+                </SpotlightCard>
+
+                <SpotlightCard className="p-6 flex flex-col justify-between">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-500/15 text-xl text-[#FF5500]">
+                    🎓
+                  </div>
+                  <div className="mt-6">
+                    <p className="font-mono text-xs uppercase text-zinc-400">{t.about.cards.eduTitle}</p>
+                    <h3 className="mt-1 text-lg font-bold text-white">{t.about.cards.eduVal}</h3>
+                  </div>
+                </SpotlightCard>
+
+                <SpotlightCard className="p-6 flex flex-col justify-between">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-500/15 text-xl text-[#FF5500]">
+                    🛡️
+                  </div>
+                  <div className="mt-6">
+                    <p className="font-mono text-xs uppercase text-zinc-400">{t.about.cards.focusTitle}</p>
+                    <h3 className="mt-1 text-lg font-bold text-white">{t.about.cards.focusVal}</h3>
+                  </div>
+                </SpotlightCard>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    // =========================================================================
+    // 10. TECH STACK SKILLS SECTION (5 CATEGORIES)
+    // =========================================================================
+    const Skills = () => {
+      const { t } = useLanguage();
+
+      const skillGroups = [
+        {
+          title: t.skills.categories.backendLang,
+          icon: "⚙️",
+          items: ["Node.js", "Python", "PHP", "JavaScript (ES6+)", "SQL"]
+        },
+        {
+          title: t.skills.categories.frameworksApi,
+          icon: "🔌",
+          items: ["Express.js", "FastAPI", "RESTful APIs", "WebSockets", "JWT & OAuth2"]
+        },
+        {
+          title: t.skills.categories.databases,
+          icon: "🗄️",
+          items: ["PostgreSQL", "MySQL", "MongoDB", "SQLite", "Redis"]
+        },
+        {
+          title: t.skills.categories.frontendUi,
+          icon: "🎨",
+          items: ["React", "React Router DOM", "Tailwind CSS", "DaisyUI", "Swiper.js", "Canvas JS", "React Bits"]
+        },
+        {
+          title: t.skills.categories.devopsTools,
+          icon: "🚀",
+          items: ["Git & GitHub (shoxruz-bot)", "Docker", "Linux / Nginx", "Vercel", "Netlify", "Canva", "AI-Assisted Dev"]
+        }
+      ];
+
+      return (
+        <section id="skills" className="relative py-20 border-t border-white/5">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-12 max-w-3xl">
+              <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#FF5500]">
+                {t.skills.tag}
+              </span>
+              <h2 className="mt-2 text-3xl font-black tracking-tight text-white sm:text-5xl">
+                {t.skills.title}
+              </h2>
+              <p className="mt-3 text-zinc-400">{t.skills.subtitle}</p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {skillGroups.map((group, idx) => (
+                <SpotlightCard key={idx} className="p-7">
+                  <div className="mb-5 flex items-center gap-3">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-orange-500/30 bg-orange-500/10 text-xl">
+                      {group.icon}
+                    </span>
+                    <h3 className="text-lg font-bold text-white">{group.title}</h3>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {group.items.map((skill) => (
+                      <span
+                        key={skill}
+                        className="rounded-lg border border-white/10 bg-[#09090B]/90 px-3 py-1.5 font-mono text-xs font-medium text-zinc-200 transition-colors hover:border-[#FF5500] hover:text-[#FF5500]"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </SpotlightCard>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    // =========================================================================
+    // 11. PROJECTS SECTION (SWIPER CAROUSEL + FILTERABLE 17-PROJECT GRID)
+    // =========================================================================
+    const Projects = () => {
+      const { lang, t } = useLanguage();
+      const [activeCategory, setActiveCategory] = useState('all');
+      const [searchQuery, setSearchQuery] = useState('');
+      const swiperContainerRef = useRef(null);
+      const swiperInstanceRef = useRef(null);
+
+      const featuredProjects = useMemo(
+        () => projectsData.filter((p) => p.featured),
+        []
+      );
+
+      // Initialize Swiper.js
+      useEffect(() => {
+        if (!swiperContainerRef.current || typeof window.Swiper === 'undefined') return;
+        if (swiperInstanceRef.current) {
+          swiperInstanceRef.current.destroy(true, true);
+        }
+
+        swiperInstanceRef.current = new window.Swiper(swiperContainerRef.current, {
+          slidesPerView: 1,
+          spaceBetween: 24,
+          loop: true,
+          autoplay: {
+            delay: 3500,
+            disableOnInteraction: false,
+          },
+          pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+          },
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+          },
+          breakpoints: {
+            640: { slidesPerView: 2 },
+            1024: { slidesPerView: 3 },
+          },
+        });
+
+        return () => {
+          if (swiperInstanceRef.current) {
+            swiperInstanceRef.current.destroy(true, true);
+          }
+        };
+      }, [lang]);
+
+      const filteredProjects = useMemo(() => {
+        return projectsData.filter((project) => {
+          const matchesCat = activeCategory === 'all' || project.category === activeCategory;
+          const q = searchQuery.toLowerCase().trim();
+          const matchesSearch =
+            !q ||
+            project.title.toLowerCase().includes(q) ||
+            project.desc[lang].toLowerCase().includes(q) ||
+            project.tech.some((item) => item.toLowerCase().includes(q));
+          return matchesCat && matchesSearch;
+        });
+      }, [activeCategory, searchQuery, lang]);
+
+      const categories = [
+        { id: 'all', label: t.projects.filters.all },
+        { id: 'apps', label: t.projects.filters.apps },
+        { id: 'platforms', label: t.projects.filters.platforms },
+        { id: 'tools', label: t.projects.filters.tools },
+        { id: 'portfolios', label: t.projects.filters.portfolios },
+      ];
+
+      return (
+        <section id="projects" className="relative py-20 border-t border-white/5">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-12 max-w-3xl">
+              <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#FF5500]">
+                {t.projects.tag}
+              </span>
+              <h2 className="mt-2 text-3xl font-black tracking-tight text-white sm:text-5xl">
+                {t.projects.title}
+              </h2>
+              <p className="mt-3 text-zinc-400">{t.projects.subtitle}</p>
+            </div>
+
+            {/* Featured Swiper Carousel */}
+            <div className="mb-16">
+              <h3 className="mb-5 font-mono text-sm font-bold uppercase tracking-wider text-zinc-300">
+                ★ {t.projects.featuredTitle}
+              </h3>
+              <div ref={swiperContainerRef} className="swiper pb-12">
+                <div className="swiper-wrapper">
+                  {featuredProjects.map((project) => (
+                    <div key={project.id} className="swiper-slide h-auto">
+                      <div className="flex h-full flex-col justify-between rounded-2xl border border-orange-500/30 bg-zinc-900/90 p-6 backdrop-blur-md">
+                        <div>
+                          <div className={`mb-4 flex h-32 items-center justify-between rounded-xl border border-white/10 bg-gradient-to-br ${project.accent} p-4`}>
+                            <span className="font-mono text-xs font-bold uppercase text-orange-400">
+                              #{String(project.id).padStart(2, '0')} // FEATURED
+                            </span>
+                            <span className="rounded-full bg-black/60 px-3 py-1 font-mono text-[11px] text-zinc-300">
+                              LIVE
+                            </span>
+                          </div>
+                          <h4 className="text-xl font-extrabold text-white">{project.title}</h4>
+                          <p className="mt-2 text-sm text-zinc-400">{project.desc[lang]}</p>
+                        </div>
+
+                        <div className="mt-5">
+                          <div className="mb-4 flex flex-wrap gap-1.5">
+                            {project.tech.map((tag) => (
+                              <span key={tag} className="rounded bg-white/5 px-2 py-0.5 font-mono text-[11px] text-zinc-300">
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                          <a
+                            href={project.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex w-full items-center justify-center rounded-xl bg-[#FF5500] py-2.5 text-sm font-bold text-white transition hover:bg-orange-600"
+                          >
+                            {t.projects.liveDemo}
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="swiper-pagination"></div>
+                <div className="swiper-button-prev hidden sm:flex"></div>
+                <div className="swiper-button-next hidden sm:flex"></div>
+              </div>
+            </div>
+
+            {/* Filter & Search Bar */}
+            <div className="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+              <div className="flex flex-wrap gap-2">
+                {categories.map((cat) => (
+                  <button
+                    key={cat.id}
+                    onClick={() => setActiveCategory(cat.id)}
+                    className={`rounded-full px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
+                      activeCategory === cat.id
+                        ? 'bg-[#FF5500] text-white shadow-[0_0_20px_rgba(255,85,0,0.4)]'
+                        : 'border border-white/10 bg-zinc-900 text-zinc-300 hover:border-orange-500/40 hover:text-white'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="relative w-full lg:w-80">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={t.projects.searchPlaceholder}
+                  className="w-full rounded-full border border-white/10 bg-zinc-900 px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-[#FF5500] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {/* All 17 Projects Bento Grid */}
+            {filteredProjects.length === 0 ? (
+              <div className="rounded-2xl border border-white/10 bg-zinc-900/50 p-12 text-center text-zinc-400">
+                {t.projects.noResults}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {filteredProjects.map((project) => (
+                  <SpotlightCard key={project.id} className="flex flex-col justify-between p-6 group">
+                    <div>
+                      {/* Browser Mockup Frame Header */}
+                      <div className={`mb-5 overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br ${project.accent}`}>
+                        <div className="flex items-center justify-between border-b border-white/10 bg-black/40 px-3 py-2">
+                          <div className="flex items-center gap-1.5">
+                            <span className="h-2 w-2 rounded-full bg-zinc-600 group-hover:bg-red-500 transition-colors"></span>
+                            <span className="h-2 w-2 rounded-full bg-zinc-600 group-hover:bg-amber-500 transition-colors"></span>
+                            <span className="h-2 w-2 rounded-full bg-zinc-600 group-hover:bg-emerald-500 transition-colors"></span>
+                          </div>
+                          <span className="truncate max-w-[180px] font-mono text-[10px] text-zinc-400">
+                            {project.url.replace(/^https?:\/\//, '')}
+                          </span>
+                        </div>
+                        <div className="flex h-28 items-center justify-between px-5">
+                          <div>
+                            <span className="font-mono text-xs font-bold text-[#FF5500]">
+                              PROJECT #{String(project.id).padStart(2, '0')}
+                            </span>
+                            <h4 className="mt-1 text-lg font-extrabold text-white line-clamp-1">
+                              {project.title}
+                            </h4>
+                          </div>
+                          <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-black/50 font-mono text-sm font-bold text-orange-400">
+                            &lt;/&gt;
+                          </div>
+                        </div>
+                      </div>
+
+                      <h3 className="text-xl font-bold text-white group-hover:text-[#FF5500] transition-colors">
+                        {project.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                        {project.desc[lang]}
+                      </p>
+                    </div>
+
+                    <div className="mt-6">
+                      <div className="mb-4 flex flex-wrap gap-1.5">
+                        {project.tech.map((techItem) => (
+                          <span
+                            key={techItem}
+                            className="rounded-md border border-white/10 bg-[#09090B] px-2.5 py-1 font-mono text-[11px] text-zinc-300"
+                          >
+                            {techItem}
+                          </span>
+                        ))}
+                      </div>
+
+                      <MagneticButton
+                        href={project.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full rounded-xl border border-orange-500/40 bg-orange-500/10 py-2.5 text-sm font-bold text-[#FF5500] transition-all hover:bg-[#FF5500] hover:text-white"
+                      >
+                        {t.projects.liveDemo}
+                      </MagneticButton>
+                    </div>
+                  </SpotlightCard>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      );
+    };
+
+    // =========================================================================
+    // 12. CONTACT & FOOTER SECTION
+    // =========================================================================
+    const Contact = () => {
+      const { t } = useLanguage();
+      const [formData, setFormData] = useState({ name: '', contact: '', message: '' });
+      const [toastMsg, setToastMsg] = useState('');
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!formData.name.trim() || !formData.message.trim()) return;
+        setToastMsg(t.contact.form.toastSuccess);
+        setFormData({ name: '', contact: '', message: '' });
+        setTimeout(() => setToastMsg(''), 4000);
+      };
+
+      const socialCards = [
+        {
+          name: "Telegram",
+          handle: "@SH_UZ",
+          url: "https://t.me/SH_UZ",
+          badge: "FAST REPLY"
+        },
+        {
+          name: "Instagram",
+          handle: "@SH_UZ",
+          url: "https://instagram.com/SH_UZ",
+          badge: "SOCIAL"
+        },
+        {
+          name: "GitHub",
+          handle: "shoxruz-bot",
+          url: "https://github.com/shoxruz-bot",
+          badge: "REPOSITORIES"
+        }
+      ];
+
+      return (
+        <section id="contact" className="relative py-20 border-t border-white/5">
+          {toastMsg && (
+            <div className="toast toast-end z-50">
+              <div className="alert border border-orange-500 bg-zinc-900 text-white shadow-xl">
+                <span className="text-[#FF5500] font-bold">✓</span>
+                <span>{toastMsg}</span>
+              </div>
+            </div>
+          )}
+
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-12 max-w-2xl">
+              <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#FF5500]">
+                {t.contact.tag}
+              </span>
+              <h2 className="mt-2 text-3xl font-black tracking-tight text-white sm:text-5xl">
+                {t.contact.title}
+              </h2>
+              <p className="mt-3 text-zinc-400">{t.contact.subtitle}</p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+              {/* Contact Form */}
+              <SpotlightCard className="p-8 lg:col-span-7">
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  <div>
+                    <label className="mb-2 block font-mono text-xs uppercase text-zinc-400">
+                      {t.contact.form.name}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      placeholder={t.contact.form.namePh}
+                      className="w-full rounded-xl border border-white/10 bg-[#09090B] px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-[#FF5500] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block font-mono text-xs uppercase text-zinc-400">
+                      {t.contact.form.contact}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.contact}
+                      onChange={(e) => setFormData({ ...formData, contact: e.target.value })}
+                      placeholder={t.contact.form.contactPh}
+                      className="w-full rounded-xl border border-white/10 bg-[#09090B] px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-[#FF5500] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block font-mono text-xs uppercase text-zinc-400">
+                      {t.contact.form.message}
+                    </label>
+                    <textarea
+                      rows="4"
+                      required
+                      value={formData.message}
+                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                      placeholder={t.contact.form.messagePh}
+                      className="w-full rounded-xl border border-white/10 bg-[#09090B] px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-[#FF5500] focus:outline-none"
+                    ></textarea>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full rounded-xl bg-[#FF5500] py-3.5 text-sm font-bold text-white shadow-[0_0_25px_rgba(255,85,0,0.4)] transition hover:bg-orange-600"
+                  >
+                    {t.contact.form.submit}
+                  </button>
+                </form>
+              </SpotlightCard>
+
+              {/* Direct Social Cards */}
+              <div className="flex flex-col justify-between gap-4 lg:col-span-5">
+                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-zinc-400">
+                  {t.contact.socialsTitle}
+                </h3>
+                {socialCards.map((item) => (
+                  <a
+                    key={item.name}
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group block"
+                  >
+                    <SpotlightCard className="p-6">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <span className="rounded bg-orange-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#FF5500]">
+                            {item.badge}
+                          </span>
+                          <h4 className="mt-2 text-xl font-extrabold text-white group-hover:text-[#FF5500] transition-colors">
+                            {item.name}
+                          </h4>
+                          <p className="font-mono text-sm text-zinc-400">{item.handle}</p>
+                        </div>
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black text-lg text-white transition-transform group-hover:translate-x-1 group-hover:border-[#FF5500] group-hover:text-[#FF5500]">
+                          ↗
+                        </span>
+                      </div>
+                    </SpotlightCard>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    const Footer = () => {
+      const { lang, setLang, t } = useLanguage();
+
+      return (
+        <footer className="border-t border-white/10 bg-[#09090B] py-10">
+          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-orange-500/40 bg-zinc-900 font-mono text-sm font-black text-white">
+                S<span className="text-[#FF5500]">B</span>
+              </div>
+              <div>
+                <p className="text-sm font-bold text-white">Shoxruz Bekmirzaev</p>
+                <p className="text-xs text-zinc-500">{t.footer.loc}</p>
+              </div>
+            </div>
+
+            <p className="text-center text-xs text-zinc-400">
+              © {new Date().getFullYear()} Shoxruz Bekmirzaev. {t.footer.rights} {t.footer.builtBy}
+            </p>
+
+            <div className="flex items-center gap-1 rounded-full border border-white/10 bg-zinc-900 p-1">
+              {['uz', 'ru', 'en'].map((code) => (
+                <button
+                  key={code}
+                  onClick={() => setLang(code)}
+                  className={`rounded-full px-2.5 py-1 font-mono text-xs font-bold uppercase transition ${
+                    lang === code ? 'bg-[#FF5500] text-white' : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
+          </div>
+        </footer>
+      );
+    };
+
+    // =========================================================================
+    // 13. MAIN APP ROOT
+    // =========================================================================
+    const App = () => {
+      const [loading, setLoading] = useState(true);
+
+      return (
+        <LanguageProvider>
+          {loading && <Preloader onDone={() => setLoading(false)} />}
+          <div className="min-h-screen bg-[#09090B] text-zinc-100">
+            <Navbar />
+            <main>
+              <Hero />
+              <AboutBento />
+              <Skills />
+              <Projects />
+              <Contact />
+            </main>
+            <Footer />
+          </div>
+        </LanguageProvider>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
